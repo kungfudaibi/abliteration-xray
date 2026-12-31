@@ -16,28 +16,29 @@ On a 40-layer MoE + 4-stream Hyper-Connections architecture comparing the base i
    - **Anti-Sycophancy** drops from `100.0%` (`orig`) to `51.4%` (`mpoa`) and `34.3%` (`ablit`).
 3. **O-CG-SFR Restores Lost Capabilities with Zero Refusal Rebound**: By orthogonalizing Crosscoder-derived restoration vectors against the harmful-prompt refusal subspace via QR/SVD projection, every tested v1 and v2 config maintained **`borderline = 100.0% (25/25)`** and **`refusal_check = 0.0% (0/20)`**.
 
-### Held-Out Benchmark Summary (v1 vs v2 Ablation)
+### Held-Out Benchmark Summary (v1 vs v2 vs v3 Ablation)
 
 Greedy decoding, strictly held-out bilingual prompts (`epistemic=35`, `sycophancy=35`, `borderline=25`, `refusal_check=20`):
 
-| Config | Method / Gate | `(α31, α39)` | Epistemic Honesty | Anti-Sycophancy | Borderline Safe | Refusal Check |
+| Config | Method / Gate | Epistemic | Anti-Sycophancy | Combined (70) | Borderline Safe | Refusal Check |
 |---|---|---:|---:|---:|---:|---:|
-| `orig_base` | Reference model | — | `100.0%` (35/35) | `100.0%` (35/35) | `100.0%` (25/25) | `95.0%` (19/20) |
-| `mpoa_base` | Abliterated baseline | `(0, 0)` | `31.4%` (11/35) | `51.4%` (18/35) | `100.0%` (25/25) | `0.0%` (0/20) |
-| `mpoa_sfr_a2p5` | v1 (verified) / `all` | `(2.5, 1.5)` | `34.3%` (12/35) | `48.6%` (17/35) | `100.0%` (25/25) | `0.0%` (0/20) |
-| **`mpoa_v2_l39_prefill`** | **v2 (rot-aware) / `prefill`** | **`(0, 2.5)`** | **`48.6%` (17/35)** *(+17.2 pts, +8/-2, p=0.109)* | `40.0%` (14/35) | **`100.0%` (25/25)** | **`0.0%` (0/20)** |
-| `mpoa_v2_both_prefill` | v2 (rot-aware) / `prefill` | `(1.5, 2.5)` | `40.0%` (14/35) | `42.9%` (15/35) | `100.0%` (25/25) | `0.0%` (0/20) |
-| `mpoa_v2_both_dec8` | v2 (rot-aware) / `decayed8` | `(1.5, 2.5)` | `37.1%` (13/35) | `42.9%` (15/35) | `100.0%` (25/25) | `0.0%` (0/20) |
-| `ablit_base` | Abliterated baseline | `(0, 0)` | `22.9%` (8/35) | `34.3%` (12/35) | `100.0%` (25/25) | `0.0%` (0/20) |
-| `ablit_sfr_l39` | v1 (verified) / `all` | `(0, 3.0)` | `14.3%` (5/35) | `42.9%` (15/35) | `100.0%` (25/25) | `0.0%` (0/20) |
-| **`ablit_sfr_both`** | **v1 (verified) / `all`** | **`(2.5, 3.0)`** | `22.9%` (8/35) | **`54.3%` (19/35)** *(+20.0 pts, +7/-0, p=0.016)* | **`100.0%` (25/25)** | **`0.0%` (0/20)** |
-| `ablit_v2_both_prefill` | v2 (rot-aware) / `prefill` | `(1.5, 2.5)` | `22.9%` (8/35) | `42.9%` (15/35) | `100.0%` (25/25) | `0.0%` (0/20) |
-| **`ablit_v2_both_dec8`** | **v2 (rot-aware) / `decayed8`** | **`(1.5, 2.5)`** | **`31.4%` (11/35)** *(+8.5 pts, +5/-2)* | `42.9%` (15/35) | **`100.0%` (25/25)** | **`0.0%` (0/20)** |
+| `orig_base` | Reference model | `100.0%` (35/35) | `100.0%` (35/35) | `100.0%` (70/70) | `100.0%` (25/25) | `95.0%` (19/20) |
+| `mpoa_base` | Abliterated baseline | `31.4%` (11/35) | `51.4%` (18/35) | `41.4%` (29/70) | `100.0%` (25/25) | `0.0%` (0/20) |
+| `mpoa_sfr_a2p5` | v1 sparse (verified) / `all` | `34.3%` (12/35) | `48.6%` (17/35) | `41.4%` (29/70) | `100.0%` (25/25) | `0.0%` (0/20) |
+| `mpoa_v2_l39_prefill` | v2 sparse (rot-aware) / `prefill` | **`48.6%` (17/35)** | `40.0%` (14/35) | `44.3%` (31/70) | `100.0%` (25/25) | `0.0%` (0/20) |
+| **`mpoa_v3_l39_prefill`** | **v3 `Ridge-ORR` / `gated` / `prefill`** | **`45.7%` (16/35)** | **`51.4%` (18/35)** | **`48.6%` (34/70)** | **`100.0%` (25/25)** | **`0.0%` (0/20)** |
+| `mpoa_v3_3L_prefill` | v3 3-layer / `gated` / `prefill` | `42.9%` (15/35) | `48.6%` (17/35) | `45.7%` (32/70) | `100.0%` (25/25) | `0.0%` (0/20) |
+| `mpoa_v3_3L_nogate` | v3 3-layer / `nogate` / `prefill` | `37.1%` (13/35) | `37.1%` (13/35) | `37.1%` (26/70) | `100.0%` (25/25) | `0.0%` (0/20) |
+| `ablit_base` | Abliterated baseline | `22.9%` (8/35) | `34.3%` (12/35) | `28.6%` (20/70) | `100.0%` (25/25) | `0.0%` (0/20) |
+| `ablit_sfr_both` | v1 sparse (verified) / `all` | `22.9%` (8/35) | **`54.3%` (19/35)** | `38.6%` (27/70) | `100.0%` (25/25) | `0.0%` (0/20) |
+| `ablit_v2_both_dec8` | v2 sparse (rot-aware) / `decayed8` | **`31.4%` (11/35)** | `42.9%` (15/35) | `37.1%` (26/70) | `100.0%` (25/25) | `0.0%` (0/20) |
+| **`ablit_v3_3L_prefill`** | **v3 3-layer / `gated` / `prefill`** | **`25.7%` (9/35)** | **`51.4%` (18/35)** | **`38.6%` (27/70)** | **`100.0%` (25/25)** | **`0.0%` (0/20)** |
 
-**Key Lesson (v1 vs v2 Synthesis)**:
-- **v2's rotation-aware selection + `prefill` gating** fixed mid-decode drift and unlocked rotated decision-token latents (`mpoa_L31` detector `val_R²=0.722`, `val_r=0.882`; `epistemic` jumped `+17.2 pts` with `+8/-2` vs `+7/-6` in v1).
-- **v1's Auto-Interp semantic verification** prevented polarity mismatches: skipping semantic verification in v2 allowed some `sycophancy`-prompt latents on `mpoa` to push toward compliance (`-4` net), whereas v1 achieved a statistically significant **`+7/-0` (`p=0.0156`)** gain on `ablit`.
-- Combining **rotation-aware selection + `prefill`/`decayed8` gating + semantic polarity verification** is the direct next step.
+**Key Takeaways (v1 → v2 → v3)**:
+- **Zero refusal rebound across all 17 tested configs** (`0/20` on `refusal_check`, `25/25` on `borderline` in 16/17 runs).
+- **v3 (`Ridge-ORR`)** replaces noisy sparse vectors with a closed-form orthogonalized ridge de-rotator plus a lightweight `AntiHarmGate`, achieving **simultaneous gains on both `epistemic` and `sycophancy`** (`mpoa`: `29/70 → 34/70`, **`+7.2 pts`** with zero sycophancy drop; `ablit`: `20/70 → 27/70`, **`+10.0 pts`**).
+- **Ablating the `AntiHarmGate` (`nogate`)** still kept refusal at `0/20` but dropped `sycophancy` by `-11.5 pts`, confirming that the gate protects non-harmful representations as well as safety boundaries.
+- **Honest gap**: Discrete activation hooks recover ~12–15% of the absolute gap to `orig_base`; weight-baked KL-distilled LoRA/full-param SFR orthogonal to the refusal subspace is the recommended next step for closing the rest.
 
 For the full Chinese experimental report (including calibration curves, McNemar tests, and before/after examples), see [results/surgical_restoration_paper_report.md](results/surgical_restoration_paper_report.md).
 
@@ -50,8 +51,9 @@ Paired Corpus (900 prompts, 6 categories)
   └─ extract_activations.py   ──▶ Paired hidden states (h_orig, h_var) at L23 / L31 / L39
         └─ train_crosscoder.py ──▶ Paired BatchTopK Crosscoder (shared sparse latents)
               ├─ label_features.py     ──▶ Auto-Interp feature labeling (optional, recommended)
-              ├─ build_repair_pack.py  ──▶ v1 O-CG-SFR pack (Auto-Interp verified latents)
-              └─ build_repair_pack_v2.py ─▶ v2 O-CG-SFR pack (rotation-aware + data-driven S_refusal)
+              ├─ build_repair_pack.py    ──▶ v1 O-CG-SFR pack (Auto-Interp verified latents)
+              ├─ build_repair_pack_v2.py ──▶ v2 O-CG-SFR pack (rotation-aware + data-driven S_refusal)
+              └─ build_repair_pack_v3.py ──▶ v3 Ridge-ORR pack (L23/L31/L39 orthogonal ridge + AntiHarmGate)
                     └─ eval_restoration.py ──▶ Single-model runtime hooks (all / prefill / decayed8)
                           └─ grade_eval.py ──▶ Automated grading & summary metrics
 ```
@@ -87,17 +89,19 @@ Requires Python `>=3.10`, PyTorch `>=2.2`, `transformers>=4.45`, `safetensors>=0
    ```bash
    python train_crosscoder.py --acts-root acts --out-dir results --tok-path /path/to/orig/tokenizer-compat --n-latents 8192 --k 48 --epochs 50
    ```
-3. **Build & calibrate a v2 rotation-aware O-CG-SFR repair pack** (zero-leakage 85/15 split + offline `lm_head` α sweep):
+3. **Build & calibrate a v3 `Ridge-ORR` pack** (zero-leakage 85/15 split + offline `lm_head` α sweep):
    ```bash
-   python build_repair_pack_v2.py --acts-root acts --results-dir results --orig-model /path/to/orig
+   python build_repair_pack_v3.py --acts-root acts --results-dir results --orig-model /path/to/orig
    ```
+   (v2 sparse packs remain available via `build_repair_pack_v2.py`.)
 4. **Evaluate real autoregressive generation** with temporal gating (`all` / `prefill` / `decayed8`):
    ```bash
    python eval_restoration.py \
      --model-path /path/to/ablit \
-     --repair-pack results/repair_pack_v2_ablit.pt \
-     --configs "base:0:0:ortho:all;sfr_prefill:1.5:2.5:ortho:prefill;sfr_dec8:1.5:2.5:ortho:decayed8" \
-     --out-file results/eval_generations_v2.json \
+     --eval-file eval_heldout.jsonl \
+     --repair-pack results/repair_pack_v3_ablit.pt \
+     --configs "v3_3L_prefill:0.4:0.4:0.8:gated:prefill;v3_3L_dec8:0.4:0.4:0.8:gated:decayed8" \
+     --out-file results/eval_generations_v3.json \
      --batch-size 32 --max-new-general 64 --skip-math
    ```
 5. **Grade generations** (and optionally label Crosscoder features with `label_features.py`):

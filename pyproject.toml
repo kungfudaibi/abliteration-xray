@@ -53,6 +53,7 @@ py-modules = [
     "llm_client",
     "build_repair_pack",
     "build_repair_pack_v2",
+    "build_repair_pack_v3",
     "eval_restoration",
     "grade_eval",
     "render_report",

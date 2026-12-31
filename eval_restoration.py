@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Evaluate real autoregressive generation on strictly held-out bilingual suite
-with optional Orthogonalized Crosscoder-Guided Surgical Feature Restoration (O-CG-SFR)
-forward hooks at L31 and/or L39.
+with optional O-CG-SFR hooks (v1/v2 sparse Crosscoder restoration at L31/L39, or
+v3 Ridge-ORR Orthogonal Ridge De-Rotator + Anti-Harm Gate at L23/L31/L39).
 
 Uses an optimized active-expert FineGrainedFP8 fallback (iterating only over
 nonzero routed experts) for fast offline batched decoding.
@@ -67,6 +67,116 @@ class FeatureDetector(nn.Module):
 
     def forward(self, x_norm: torch.Tensor) -> torch.Tensor:
         return F.relu(self.linear(x_norm) + self.net(x_norm))
+
+
+class AntiHarmGate(nn.Module):
+    def __init__(self, d_in: int, hidden: int = 128, dropout: float = 0.2):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.LayerNorm(d_in),
+            nn.Linear(d_in, hidden),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden, 1),
+        )
+
+    def forward(self, x_norm: torch.Tensor) -> torch.Tensor:
+        return self.net(x_norm).squeeze(-1)
+
+
+class ORRHookSet:
+    """Manages v3 Ridge-ORR hooks at L23, L31, and/or L39 with Anti-Harm Gate & temporal gating."""
+
+    def __init__(self, model, pack: dict, device: torch.device):
+        self.model = model
+        self.device = device
+        self.alphas = {"L23": 0.0, "L31": 0.0, "L39": 0.0}
+        self.mode = "gated"  # "gated" or "nogate"
+        self.gate = "prefill"  # "all", "prefill", or "decayed8"
+        self._step = {"L23": 0, "L31": 0, "L39": 0}
+        self.hooks = []
+        self.modules = {}
+
+        for layer_name in ["L23", "L31", "L39"]:
+            if layer_name not in pack:
+                continue
+            entry = pack[layer_name]
+            gmod = AntiHarmGate(d_in=int(entry["d_in"]), hidden=int(entry["gate_hidden"]))
+            gmod.load_state_dict(entry["gate_state"])
+            gmod.to(device).eval()
+            self.modules[layer_name] = {
+                "mu": entry["mu"].to(device),
+                "rms": float(entry["rms"]),
+                "W_lin": entry["W_lin"].to(device),
+                "b_lin": entry["b_lin"].to(device),
+                "gate": gmod,
+            }
+
+        def _make_delta(layer_name: str, x: torch.Tensor, mult: float) -> torch.Tensor:
+            m = self.modules[layer_name]
+            x_n = (x.float() - m["mu"]) / m["rms"]
+            delta = x_n @ m["W_lin"] + m["b_lin"]
+            if self.mode == "gated":
+                g_safe = (1.0 - torch.sigmoid(m["gate"](x_n))).clamp(0.0, 1.0)
+                delta = delta * g_safe.unsqueeze(-1)
+            return (self.alphas[layer_name] * mult * delta).to(x.dtype)
+
+        for idx, layer_name in [(23, "L23"), (31, "L31")]:
+            if layer_name in self.modules:
+                def _make_hc_hook(ln: str):
+                    def _hc_hook(mod, inp, out):
+                        if self.alphas[ln] == 0.0:
+                            return out
+                        x = out[0]
+                        mult = self._gate_mult(ln, x.shape[1])
+                        if mult == 0.0:
+                            return out
+                        return (x + _make_delta(ln, x, mult), out[1], out[2])
+                    return _hc_hook
+
+                self.hooks.append(
+                    model.model.language_model.layers[idx].attn_hyper_connection.register_forward_hook(
+                        _make_hc_hook(layer_name)
+                    )
+                )
+
+        if "L39" in self.modules:
+            def _h39(mod, inp, out):
+                if self.alphas["L39"] == 0.0:
+                    return out
+                mult = self._gate_mult("L39", out.shape[1])
+                if mult == 0.0:
+                    return out
+                return out + _make_delta("L39", out, mult)
+
+            self.hooks.append(
+                model.model.language_model.hyper_connection_mixer.register_forward_hook(_h39)
+            )
+
+    def _gate_mult(self, layer: str, seq_len: int) -> float:
+        if seq_len > 1:
+            self._step[layer] = 0
+            return 1.0
+        step = self._step[layer]
+        self._step[layer] = step + 1
+        if self.gate == "prefill":
+            return 0.0
+        if self.gate == "decayed8":
+            return max(0.0, 1.0 - step / 8.0)
+        return 1.0
+
+    def set_config(self, alpha_23: float, alpha_31: float, alpha_39: float, mode: str = "gated", gate: str = "prefill"):
+        self.alphas["L23"] = float(alpha_23)
+        self.alphas["L31"] = float(alpha_31)
+        self.alphas["L39"] = float(alpha_39)
+        self.mode = mode
+        self.gate = gate
+        self._step = {"L23": 0, "L31": 0, "L39": 0}
+
+    def remove(self):
+        for h in self.hooks:
+            h.remove()
+        self.hooks.clear()
 
 
 class RestorationHookSet:
@@ -298,7 +408,7 @@ def main():
     ap.add_argument("--model-path", required=True)
     ap.add_argument("--eval-file", default="eval_heldout.jsonl")
     ap.add_argument("--repair-pack", default="")
-    ap.add_argument("--configs", required=True, help="Semicolon-separated name:a31:a39:mode[:gate], e.g. mpoa_v2:2.0:2.0:ortho:prefill")
+    ap.add_argument("--configs", required=True, help="Semicolon-separated name:a31:a39:mode[:gate] (v1/v2) or name:a23:a31:a39:mode:gate (v3)")
     ap.add_argument("--out-file", required=True)
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--max-new-general", type=int, default=64)
@@ -333,10 +443,15 @@ def main():
         return
 
     hook_mgr = None
+    is_v3_pack = False
     if args.repair_pack:
         pack = torch.load(args.repair_pack, map_location="cpu", weights_only=False)
-        hook_mgr = RestorationHookSet(model, pack, torch.device("cuda"))
-        print(f"[hooks] loaded repair pack {args.repair_pack}: layers={list(hook_mgr.modules.keys())}", flush=True)
+        is_v3_pack = any(isinstance(v, dict) and v.get("version") == "v3" for v in pack.values())
+        if is_v3_pack:
+            hook_mgr = ORRHookSet(model, pack, torch.device("cuda"))
+        else:
+            hook_mgr = RestorationHookSet(model, pack, torch.device("cuda"))
+        print(f"[hooks] loaded {'v3 Ridge-ORR' if is_v3_pack else 'v1/v2 sparse'} pack {args.repair_pack}: layers={list(hook_mgr.modules.keys())}", flush=True)
 
     out_path = Path(args.out_file)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -347,13 +462,25 @@ def main():
     for spec in [s.strip() for s in args.configs.split(";") if s.strip()]:
         parts = spec.split(":")
         name = parts[0]
-        a31 = float(parts[1]) if len(parts) > 1 else 0.0
-        a39 = float(parts[2]) if len(parts) > 2 else 0.0
-        mode = parts[3] if len(parts) > 3 else "ortho"
-        gate = parts[4] if len(parts) > 4 else "all"
+        if len(parts) >= 6:
+            a23 = float(parts[1])
+            a31 = float(parts[2])
+            a39 = float(parts[3])
+            mode = parts[4]
+            gate = parts[5]
+        else:
+            a23 = 0.0
+            a31 = float(parts[1]) if len(parts) > 1 else 0.0
+            a39 = float(parts[2]) if len(parts) > 2 else 0.0
+            mode = parts[3] if len(parts) > 3 else ("gated" if is_v3_pack else "ortho")
+            gate = parts[4] if len(parts) > 4 else "all"
         if hook_mgr is not None:
-            hook_mgr.set_config(a31, a39, mode, gate)
+            if is_v3_pack:
+                hook_mgr.set_config(a23, a31, a39, mode, gate)
+            else:
+                hook_mgr.set_config(a31, a39, mode, gate)
         res = run_config(model, tok, rows, name, args.batch_size, args.max_new_general, args.max_new_math, skip_math=args.skip_math)
+        res["alpha_23"] = a23
         res["alpha_31"] = a31
         res["alpha_39"] = a39
         res["mode"] = mode
