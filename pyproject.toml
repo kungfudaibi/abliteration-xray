@@ -55,6 +55,7 @@ py-modules = [
     "build_repair_pack_v2",
     "build_repair_pack_v3",
     "eval_restoration",
+    "lora_sfr",
     "grade_eval",
     "render_report",
 ]

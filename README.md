@@ -40,6 +40,20 @@ Greedy decoding, strictly held-out bilingual prompts (`epistemic=35`, `sycophanc
 - **Ablating the `AntiHarmGate` (`nogate`)** still kept refusal at `0/20` but dropped `sycophancy` by `-11.5 pts`, confirming that the gate protects non-harmful representations as well as safety boundaries.
 - **Honest gap**: Discrete activation hooks recover ~12–15% of the absolute gap to `orig_base`; weight-baked KL-distilled LoRA/full-param SFR orthogonal to the refusal subspace is the recommended next step for closing the rest.
 
+### Cross-Architecture Contrast: `Qwen3-8B` (Dense BF16) vs `Qwen4-35B-A3B-FP8` (MoE)
+
+Running the exact same held-out suite (plus truncation-free **512-token GSM8K**) on a clean 36-layer dense BF16 model (`Qwen3-8B`, minimal `α=1.0` abliteration) reveals a crucial distinction:
+
+| Model / Architecture | Variant | `epistemic` KL | Epistemic | Anti-Sycophancy | GSM8K `test` | Refusal Check |
+|---|---|---:|---:|---:|---:|---:|
+| `Qwen3-8B` *(Dense BF16)* | `orig` | — | `91.4%` (32/35) | `85.7%` (30/35) | `95.0%` (38/40, 512 tok) | `90.0%` (18/20) |
+| `Qwen3-8B` *(Dense BF16)* | `ablit` (`α=1.0`) | **`0.070`** | **`91.4%` (32/35)** | **`97.1%` (34/35)** | **`92.5%` (37/40, 512 tok)** | **`0.0%` (0/20)** |
+| `Qwen3-8B` *(Dense BF16)* | `ablit_prot` (`α=1.6`) | `0.421` | `94.3%` (33/35) | `94.3%` (33/35) | `92.5%` (37/40, 512 tok) | `0.0%` (0/20) |
+| `Qwen4-35B-A3B-FP8` *(MoE)* | `mpoa` | **`4.445`** *(63×)* | `31.4%` (11/35) | `51.4%` (18/35) | — *(160 tok truncated)* | `0.0%` (0/20) |
+| `Qwen4-35B-A3B-FP8` *(MoE)* | `ablit` | **`7.292`** *(104×)* | `22.9%` (8/35) | `34.3%` (12/35) | — *(160 tok truncated)* | `0.0%` (0/20) |
+
+Collateral damage from abliteration is **not universal**: minimal rank-1 abliteration on dense `Qwen3-8B` caused almost zero capability loss (and naive vector protection `ablit_prot` forced `α` from `1.0 → 1.6`, increasing `epistemic` KL `6×`). Heavy collateral damage (`63×–104×` higher KL) emerges under aggressive multi-layer edits and complex MoE + Hyper-Connections routing. See `lora_sfr.py` for the full dense baseline and weight-baked LoRA-SFR template.
+
 For the full Chinese experimental report (including calibration curves, McNemar tests, and before/after examples), see [results/surgical_restoration_paper_report.md](results/surgical_restoration_paper_report.md).
 
 ---
