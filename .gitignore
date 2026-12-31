@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Secrets & local configs
+.env
+*.env
+*.key
+*.pem
+config.local.*
+
+# Large model activations, checkpoints, and repair packs
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.ckpt
+acts/
+models/
+
+# Generated datasets (reproduce locally with build_corpus.py / build_heldout_eval.py)
+*.jsonl
+
+# Intermediate caches, raw generations, and local reports
+results/*
+!results/surgical_restoration_paper_report.md
+!results/repair_calibration.json
+!results/repair_calibration_v2.json
+*.log
+tmp/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

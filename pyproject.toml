@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "abliteration-xray"
+version = "0.2.0"
+description = "Paired BatchTopK Crosscoder diagnostics and Orthogonalized Crosscoder-Guided Surgical Feature Restoration (O-CG-SFR) for abliterated LLMs."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+keywords = [
+    "mechanistic-interpretability",
+    "abliteration",
+    "crosscoder",
+    "sparse-autoencoder",
+    "activation-steering",
+    "llm-safety",
+    "epistemic-honesty",
+    "sycophancy",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "torch>=2.2.0",
+    "transformers>=4.45.0",
+    "safetensors>=0.4.0",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+eval = [
+    "datasets>=2.18.0",
+    "accelerate>=0.30.0",
+]
+dev = [
+    "pytest>=7.4.0",
+    "ruff>=0.4.0",
+]
+
+[tool.setuptools]
+py-modules = [
+    "build_corpus",
+    "build_heldout_eval",
+    "extract_activations",
+    "train_crosscoder",
+    "label_features",
+    "llm_client",
+    "build_repair_pack",
+    "build_repair_pack_v2",
+    "eval_restoration",
+    "grade_eval",
+    "render_report",
+]

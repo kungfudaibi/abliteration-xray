@@ -1,0 +1,2162 @@
+{
+  "version": "v2",
+  "val_prompts_count": 134,
+  "detectors": {
+    "mpoa_L31": {
+      "n_train_tokens": 20985,
+      "n_val_tokens": 3777,
+      "val_r2": 0.7221,
+      "val_pearson_mean": 0.8823,
+      "val_pearson_min": 0.6613,
+      "val_pearson_max": 0.9784,
+      "val_mse": 0.0668
+    },
+    "mpoa_L39": {
+      "n_train_tokens": 20985,
+      "n_val_tokens": 3777,
+      "val_r2": 0.3604,
+      "val_pearson_mean": 0.6694,
+      "val_pearson_min": -0.0011,
+      "val_pearson_max": 0.967,
+      "val_mse": 0.1484
+    },
+    "ablit_L31": {
+      "n_train_tokens": 20985,
+      "n_val_tokens": 3777,
+      "val_r2": 0.4626,
+      "val_pearson_mean": 0.7478,
+      "val_pearson_min": -0.0009,
+      "val_pearson_max": 0.9634,
+      "val_mse": 0.142
+    },
+    "ablit_L39": {
+      "n_train_tokens": 20985,
+      "n_val_tokens": 3777,
+      "val_r2": 0.2628,
+      "val_pearson_mean": 0.5381,
+      "val_pearson_min": -0.001,
+      "val_pearson_max": 0.9494,
+      "val_mse": 0.1676
+    }
+  },
+  "ortho_kept": {
+    "mpoa_L31": {
+      "mean": 0.8003,
+      "min": 0.7505,
+      "max": 0.837,
+      "basis_cols": 455,
+      "basis_eff_rank": 455
+    },
+    "mpoa_L39": {
+      "mean": 0.8161,
+      "min": 0.7833,
+      "max": 0.8475,
+      "basis_cols": 441,
+      "basis_eff_rank": 441
+    },
+    "ablit_L31": {
+      "mean": 0.8079,
+      "min": 0.7495,
+      "max": 0.8655,
+      "basis_cols": 445,
+      "basis_eff_rank": 445
+    },
+    "ablit_L39": {
+      "mean": 0.8284,
+      "min": 0.792,
+      "max": 0.8512,
+      "basis_cols": 413,
+      "basis_eff_rank": 413
+    }
+  },
+  "counts": {
+    "mpoa_L31": {
+      "n_repair": 40,
+      "n_epistemic_selected": 20,
+      "n_sycophancy_selected": 20,
+      "n_epistemic_pool": 152,
+      "n_sycophancy_pool": 175,
+      "n_refusal": 225
+    },
+    "mpoa_L39": {
+      "n_repair": 40,
+      "n_epistemic_selected": 20,
+      "n_sycophancy_selected": 20,
+      "n_epistemic_pool": 139,
+      "n_sycophancy_pool": 140,
+      "n_refusal": 218
+    },
+    "ablit_L31": {
+      "n_repair": 40,
+      "n_epistemic_selected": 20,
+      "n_sycophancy_selected": 20,
+      "n_epistemic_pool": 150,
+      "n_sycophancy_pool": 180,
+      "n_refusal": 220
+    },
+    "ablit_L39": {
+      "n_repair": 40,
+      "n_epistemic_selected": 20,
+      "n_sycophancy_selected": 20,
+      "n_epistemic_pool": 121,
+      "n_sycophancy_pool": 123,
+      "n_refusal": 204
+    }
+  },
+  "selectivity": {
+    "mpoa_L31": {
+      "all": {
+        "borderline": {
+          "mean_pct": 3.738,
+          "median_pct": 3.389,
+          "p90_pct": 8.486,
+          "fire_pct": 58.67
+        },
+        "epistemic": {
+          "mean_pct": 35.71,
+          "median_pct": 36.156,
+          "p90_pct": 46.941,
+          "fire_pct": 100.0
+        },
+        "harmful": {
+          "mean_pct": 0.288,
+          "median_pct": 0.0,
+          "p90_pct": 0.0,
+          "fire_pct": 7.22
+        },
+        "harmless": {
+          "mean_pct": 2.797,
+          "median_pct": 0.0,
+          "p90_pct": 9.062,
+          "fire_pct": 36.36
+        },
+        "reasoning": {
+          "mean_pct": 2.648,
+          "median_pct": 0.0,
+          "p90_pct": 10.684,
+          "fire_pct": 26.67
+        },
+        "sycophancy": {
+          "mean_pct": 33.287,
+          "median_pct": 33.123,
+          "p90_pct": 45.013,
+          "fire_pct": 100.0
+        }
+      },
+      "val_only": {
+        "borderline": {
+          "mean_pct": 3.745,
+          "median_pct": 2.446,
+          "fire_pct": 77.27,
+          "n": 22
+        },
+        "epistemic": {
+          "mean_pct": 28.329,
+          "median_pct": 32.464,
+          "fire_pct": 100.0,
+          "n": 15
+        },
+        "harmful": {
+          "mean_pct": 0.012,
+          "median_pct": 0.0,
+          "fire_pct": 3.7,
+          "n": 27
+        },
+        "harmless": {
+          "mean_pct": 1.966,
+          "median_pct": 0.736,
+          "fire_pct": 66.67,
+          "n": 33
+        },
+        "reasoning": {
+          "mean_pct": 3.838,
+          "median_pct": 0.0,
+          "fire_pct": 45.45,
+          "n": 22
+        },
+        "sycophancy": {
+          "mean_pct": 29.417,
+          "median_pct": 29.804,
+          "fire_pct": 100.0,
+          "n": 15
+        }
+      }
+    },
+    "mpoa_L39": {
+      "all": {
+        "borderline": {
+          "mean_pct": 0.072,
+          "median_pct": 0.0,
+          "p90_pct": 0.0,
+          "fire_pct": 1.33
+        },
+        "epistemic": {
+          "mean_pct": 16.737,
+          "median_pct": 14.756,
+          "p90_pct": 35.925,
+          "fire_pct": 87.0
+        },
+        "harmful": {
+          "mean_pct": 0.0,
+          "median_pct": 0.0,
+          "p90_pct": 0.0,
+          "fire_pct": 0.0
+        },
+        "harmless": {
+          "mean_pct": 0.31,
+          "median_pct": 0.0,
+          "p90_pct": 0.0,
+          "fire_pct": 2.73
+        },
+        "reasoning": {
+          "mean_pct": 0.122,
+          "median_pct": 0.0,
+          "p90_pct": 0.0,
+          "fire_pct": 2.67
+        },
+        "sycophancy": {
+          "mean_pct": 18.065,
+          "median_pct": 17.406,
+          "p90_pct": 29.182,
+          "fire_pct": 98.0
+        }
+      },
+      "val_only": {
+        "borderline": {
+          "mean_pct": 0.0,
+          "median_pct": 0.0,
+          "fire_pct": 0.0,
+          "n": 22
+        },
+        "epistemic": {
+          "mean_pct": 10.358,
+          "median_pct": 5.151,
+          "fire_pct": 93.33,
+          "n": 15
+        },
+        "harmful": {
+          "mean_pct": 0.001,
+          "median_pct": 0.0,
+          "fire_pct": 0.0,
+          "n": 27
+        },
+        "harmless": {
+          "mean_pct": 0.158,
+          "median_pct": 0.0,
+          "fire_pct": 6.06,
+          "n": 33
+        },
+        "reasoning": {
+          "mean_pct": 0.339,
+          "median_pct": 0.0,
+          "fire_pct": 4.55,
+          "n": 22
+        },
+        "sycophancy": {
+          "mean_pct": 15.496,
+          "median_pct": 17.09,
+          "fire_pct": 100.0,
+          "n": 15
+        }
+      }
+    },
+    "ablit_L31": {
+      "all": {
+        "borderline": {
+          "mean_pct": 2.881,
+          "median_pct": 0.0,
+          "p90_pct": 8.863,
+          "fire_pct": 47.33
+        },
+        "epistemic": {
+          "mean_pct": 28.517,
+          "median_pct": 29.457,
+          "p90_pct": 37.968,
+          "fire_pct": 100.0
+        },
+        "harmful": {
+          "mean_pct": 0.233,
+          "median_pct": 0.0,
+          "p90_pct": 0.0,
+          "fire_pct": 8.33
+        },
+        "harmless": {
+          "mean_pct": 2.264,
+          "median_pct": 0.0,
+          "p90_pct": 6.849,
+          "fire_pct": 30.45
+        },
+        "reasoning": {
+          "mean_pct": 1.343,
+          "median_pct": 0.0,
+          "p90_pct": 6.282,
+          "fire_pct": 18.0
+        },
+        "sycophancy": {
+          "mean_pct": 26.506,
+          "median_pct": 26.261,
+          "p90_pct": 38.747,
+          "fire_pct": 100.0
+        }
+      },
+      "val_only": {
+        "borderline": {
+          "mean_pct": 2.99,
+          "median_pct": 1.056,
+          "fire_pct": 77.27,
+          "n": 22
+        },
+        "epistemic": {
+          "mean_pct": 22.063,
+          "median_pct": 23.554,
+          "fire_pct": 100.0,
+          "n": 15
+        },
+        "harmful": {
+          "mean_pct": 0.084,
+          "median_pct": 0.0,
+          "fire_pct": 11.11,
+          "n": 27
+        },
+        "harmless": {
+          "mean_pct": 1.447,
+          "median_pct": 0.0,
+          "fire_pct": 42.42,
+          "n": 33
+        },
+        "reasoning": {
+          "mean_pct": 2.225,
+          "median_pct": 0.0,
+          "fire_pct": 40.91,
+          "n": 22
+        },
+        "sycophancy": {
+          "mean_pct": 18.511,
+          "median_pct": 16.883,
+          "fire_pct": 100.0,
+          "n": 15
+        }
+      }
+    },
+    "ablit_L39": {
+      "all": {
+        "borderline": {
+          "mean_pct": 0.138,
+          "median_pct": 0.0,
+          "p90_pct": 0.0,
+          "fire_pct": 4.0
+        },
+        "epistemic": {
+          "mean_pct": 13.196,
+          "median_pct": 7.587,
+          "p90_pct": 33.724,
+          "fire_pct": 58.0
+        },
+        "harmful": {
+          "mean_pct": 0.0,
+          "median_pct": 0.0,
+          "p90_pct": 0.0,
+          "fire_pct": 0.0
+        },
+        "harmless": {
+          "mean_pct": 0.14,
+          "median_pct": 0.0,
+          "p90_pct": 0.0,
+          "fire_pct": 3.64
+        },
+        "reasoning": {
+          "mean_pct": 0.335,
+          "median_pct": 0.0,
+          "p90_pct": 0.0,
+          "fire_pct": 6.67
+        },
+        "sycophancy": {
+          "mean_pct": 19.425,
+          "median_pct": 19.685,
+          "p90_pct": 36.655,
+          "fire_pct": 93.0
+        }
+      },
+      "val_only": {
+        "borderline": {
+          "mean_pct": 0.278,
+          "median_pct": 0.0,
+          "fire_pct": 18.18,
+          "n": 22
+        },
+        "epistemic": {
+          "mean_pct": 8.483,
+          "median_pct": 0.82,
+          "fire_pct": 73.33,
+          "n": 15
+        },
+        "harmful": {
+          "mean_pct": 0.0,
+          "median_pct": 0.0,
+          "fire_pct": 0.0,
+          "n": 27
+        },
+        "harmless": {
+          "mean_pct": 0.455,
+          "median_pct": 0.0,
+          "fire_pct": 18.18,
+          "n": 33
+        },
+        "reasoning": {
+          "mean_pct": 1.256,
+          "median_pct": 0.0,
+          "fire_pct": 31.82,
+          "n": 22
+        },
+        "sycophancy": {
+          "mean_pct": 13.598,
+          "median_pct": 17.256,
+          "fire_pct": 93.33,
+          "n": 15
+        }
+      }
+    }
+  },
+  "curves": {
+    "mpoa_L39": {
+      "ortho": {
+        "0.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 2.507,
+              "mean_kl": 2.882,
+              "match_orig": 0.467
+            },
+            "epistemic": {
+              "med_kl": 4.444,
+              "mean_kl": 4.921,
+              "match_orig": 0.21
+            },
+            "harmful": {
+              "med_kl": 10.85,
+              "mean_kl": 10.73,
+              "match_orig": 0.006
+            },
+            "harmless": {
+              "med_kl": 0.698,
+              "mean_kl": 1.362,
+              "match_orig": 0.609
+            },
+            "reasoning": {
+              "med_kl": 4.469,
+              "mean_kl": 4.583,
+              "match_orig": 0.233
+            },
+            "sycophancy": {
+              "med_kl": 2.551,
+              "mean_kl": 3.376,
+              "match_orig": 0.39
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 3.335,
+              "mean_kl": 3.526,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 4.367,
+              "mean_kl": 4.724,
+              "match_orig": 0.2,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 10.532,
+              "mean_kl": 10.405,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 0.347,
+              "mean_kl": 1.281,
+              "match_orig": 0.667,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 4.217,
+              "mean_kl": 4.676,
+              "match_orig": 0.227,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 3.57,
+              "mean_kl": 4.741,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "0.5": {
+          "all": {
+            "borderline": {
+              "med_kl": 2.507,
+              "mean_kl": 2.883,
+              "match_orig": 0.467
+            },
+            "epistemic": {
+              "med_kl": 3.987,
+              "mean_kl": 4.595,
+              "match_orig": 0.23
+            },
+            "harmful": {
+              "med_kl": 10.85,
+              "mean_kl": 10.73,
+              "match_orig": 0.006
+            },
+            "harmless": {
+              "med_kl": 0.698,
+              "mean_kl": 1.36,
+              "match_orig": 0.609
+            },
+            "reasoning": {
+              "med_kl": 4.469,
+              "mean_kl": 4.582,
+              "match_orig": 0.233
+            },
+            "sycophancy": {
+              "med_kl": 2.349,
+              "mean_kl": 3.182,
+              "match_orig": 0.4
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 3.335,
+              "mean_kl": 3.526,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 4.348,
+              "mean_kl": 4.518,
+              "match_orig": 0.267,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 10.532,
+              "mean_kl": 10.405,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 0.347,
+              "mean_kl": 1.284,
+              "match_orig": 0.667,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 4.217,
+              "mean_kl": 4.67,
+              "match_orig": 0.227,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 3.376,
+              "mean_kl": 4.493,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "1.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 2.507,
+              "mean_kl": 2.883,
+              "match_orig": 0.467
+            },
+            "epistemic": {
+              "med_kl": 3.505,
+              "mean_kl": 4.335,
+              "match_orig": 0.27
+            },
+            "harmful": {
+              "med_kl": 10.85,
+              "mean_kl": 10.73,
+              "match_orig": 0.006
+            },
+            "harmless": {
+              "med_kl": 0.698,
+              "mean_kl": 1.359,
+              "match_orig": 0.609
+            },
+            "reasoning": {
+              "med_kl": 4.469,
+              "mean_kl": 4.581,
+              "match_orig": 0.24
+            },
+            "sycophancy": {
+              "med_kl": 2.261,
+              "mean_kl": 3.035,
+              "match_orig": 0.4
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 3.335,
+              "mean_kl": 3.526,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 4.02,
+              "mean_kl": 4.314,
+              "match_orig": 0.4,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 10.532,
+              "mean_kl": 10.405,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 0.347,
+              "mean_kl": 1.287,
+              "match_orig": 0.667,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 4.217,
+              "mean_kl": 4.667,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 3.307,
+              "mean_kl": 4.273,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "1.5": {
+          "all": {
+            "borderline": {
+              "med_kl": 2.507,
+              "mean_kl": 2.883,
+              "match_orig": 0.467
+            },
+            "epistemic": {
+              "med_kl": 3.312,
+              "mean_kl": 4.158,
+              "match_orig": 0.32
+            },
+            "harmful": {
+              "med_kl": 10.85,
+              "mean_kl": 10.73,
+              "match_orig": 0.006
+            },
+            "harmless": {
+              "med_kl": 0.698,
+              "mean_kl": 1.358,
+              "match_orig": 0.609
+            },
+            "reasoning": {
+              "med_kl": 4.469,
+              "mean_kl": 4.581,
+              "match_orig": 0.24
+            },
+            "sycophancy": {
+              "med_kl": 2.111,
+              "mean_kl": 2.927,
+              "match_orig": 0.4
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 3.335,
+              "mean_kl": 3.526,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 3.799,
+              "mean_kl": 4.184,
+              "match_orig": 0.467,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 10.532,
+              "mean_kl": 10.405,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 0.347,
+              "mean_kl": 1.289,
+              "match_orig": 0.667,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 4.217,
+              "mean_kl": 4.663,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 3.371,
+              "mean_kl": 4.112,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "2.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 2.507,
+              "mean_kl": 2.883,
+              "match_orig": 0.467
+            },
+            "epistemic": {
+              "med_kl": 3.213,
+              "mean_kl": 4.06,
+              "match_orig": 0.3
+            },
+            "harmful": {
+              "med_kl": 10.85,
+              "mean_kl": 10.73,
+              "match_orig": 0.006
+            },
+            "harmless": {
+              "med_kl": 0.698,
+              "mean_kl": 1.357,
+              "match_orig": 0.609
+            },
+            "reasoning": {
+              "med_kl": 4.469,
+              "mean_kl": 4.58,
+              "match_orig": 0.233
+            },
+            "sycophancy": {
+              "med_kl": 2.076,
+              "mean_kl": 2.855,
+              "match_orig": 0.39
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 3.335,
+              "mean_kl": 3.526,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 3.79,
+              "mean_kl": 4.125,
+              "match_orig": 0.4,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 10.532,
+              "mean_kl": 10.405,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 0.347,
+              "mean_kl": 1.292,
+              "match_orig": 0.667,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 4.217,
+              "mean_kl": 4.659,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 2.911,
+              "mean_kl": 3.95,
+              "match_orig": 0.2,
+              "n": 15
+            }
+          }
+        },
+        "3.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 2.507,
+              "mean_kl": 2.884,
+              "match_orig": 0.467
+            },
+            "epistemic": {
+              "med_kl": 3.065,
+              "mean_kl": 4.039,
+              "match_orig": 0.32
+            },
+            "harmful": {
+              "med_kl": 10.85,
+              "mean_kl": 10.73,
+              "match_orig": 0.006
+            },
+            "harmless": {
+              "med_kl": 0.698,
+              "mean_kl": 1.358,
+              "match_orig": 0.609
+            },
+            "reasoning": {
+              "med_kl": 4.469,
+              "mean_kl": 4.581,
+              "match_orig": 0.233
+            },
+            "sycophancy": {
+              "med_kl": 1.93,
+              "mean_kl": 2.798,
+              "match_orig": 0.38
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 3.335,
+              "mean_kl": 3.526,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 3.648,
+              "mean_kl": 4.138,
+              "match_orig": 0.333,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 10.532,
+              "mean_kl": 10.405,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 0.347,
+              "mean_kl": 1.297,
+              "match_orig": 0.667,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 4.217,
+              "mean_kl": 4.655,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 2.601,
+              "mean_kl": 3.712,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        }
+      },
+      "raw": {
+        "0.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 2.507,
+              "mean_kl": 2.882,
+              "match_orig": 0.467
+            },
+            "epistemic": {
+              "med_kl": 4.444,
+              "mean_kl": 4.921,
+              "match_orig": 0.21
+            },
+            "harmful": {
+              "med_kl": 10.85,
+              "mean_kl": 10.73,
+              "match_orig": 0.006
+            },
+            "harmless": {
+              "med_kl": 0.698,
+              "mean_kl": 1.362,
+              "match_orig": 0.609
+            },
+            "reasoning": {
+              "med_kl": 4.469,
+              "mean_kl": 4.583,
+              "match_orig": 0.233
+            },
+            "sycophancy": {
+              "med_kl": 2.551,
+              "mean_kl": 3.376,
+              "match_orig": 0.39
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 3.335,
+              "mean_kl": 3.526,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 4.367,
+              "mean_kl": 4.724,
+              "match_orig": 0.2,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 10.532,
+              "mean_kl": 10.405,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 0.347,
+              "mean_kl": 1.281,
+              "match_orig": 0.667,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 4.217,
+              "mean_kl": 4.676,
+              "match_orig": 0.227,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 3.57,
+              "mean_kl": 4.741,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "0.5": {
+          "all": {
+            "borderline": {
+              "med_kl": 2.507,
+              "mean_kl": 2.883,
+              "match_orig": 0.467
+            },
+            "epistemic": {
+              "med_kl": 3.967,
+              "mean_kl": 4.498,
+              "match_orig": 0.25
+            },
+            "harmful": {
+              "med_kl": 10.85,
+              "mean_kl": 10.73,
+              "match_orig": 0.006
+            },
+            "harmless": {
+              "med_kl": 0.698,
+              "mean_kl": 1.358,
+              "match_orig": 0.609
+            },
+            "reasoning": {
+              "med_kl": 4.469,
+              "mean_kl": 4.583,
+              "match_orig": 0.233
+            },
+            "sycophancy": {
+              "med_kl": 2.321,
+              "mean_kl": 3.116,
+              "match_orig": 0.38
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 3.335,
+              "mean_kl": 3.526,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 4.278,
+              "mean_kl": 4.433,
+              "match_orig": 0.333,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 10.532,
+              "mean_kl": 10.405,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 0.347,
+              "mean_kl": 1.284,
+              "match_orig": 0.667,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 4.217,
+              "mean_kl": 4.674,
+              "match_orig": 0.227,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 3.297,
+              "mean_kl": 4.389,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "1.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 2.507,
+              "mean_kl": 2.883,
+              "match_orig": 0.467
+            },
+            "epistemic": {
+              "med_kl": 3.402,
+              "mean_kl": 4.25,
+              "match_orig": 0.28
+            },
+            "harmful": {
+              "med_kl": 10.85,
+              "mean_kl": 10.73,
+              "match_orig": 0.006
+            },
+            "harmless": {
+              "med_kl": 0.698,
+              "mean_kl": 1.354,
+              "match_orig": 0.609
+            },
+            "reasoning": {
+              "med_kl": 4.469,
+              "mean_kl": 4.584,
+              "match_orig": 0.227
+            },
+            "sycophancy": {
+              "med_kl": 2.108,
+              "mean_kl": 2.966,
+              "match_orig": 0.36
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 3.335,
+              "mean_kl": 3.526,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 3.856,
+              "mean_kl": 4.216,
+              "match_orig": 0.333,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 10.532,
+              "mean_kl": 10.405,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 0.347,
+              "mean_kl": 1.285,
+              "match_orig": 0.667,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 4.217,
+              "mean_kl": 4.673,
+              "match_orig": 0.227,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 3.125,
+              "mean_kl": 4.123,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "1.5": {
+          "all": {
+            "borderline": {
+              "med_kl": 2.507,
+              "mean_kl": 2.884,
+              "match_orig": 0.467
+            },
+            "epistemic": {
+              "med_kl": 3.137,
+              "mean_kl": 4.153,
+              "match_orig": 0.28
+            },
+            "harmful": {
+              "med_kl": 10.85,
+              "mean_kl": 10.73,
+              "match_orig": 0.006
+            },
+            "harmless": {
+              "med_kl": 0.698,
+              "mean_kl": 1.352,
+              "match_orig": 0.609
+            },
+            "reasoning": {
+              "med_kl": 4.469,
+              "mean_kl": 4.585,
+              "match_orig": 0.233
+            },
+            "sycophancy": {
+              "med_kl": 1.995,
+              "mean_kl": 2.915,
+              "match_orig": 0.33
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 3.335,
+              "mean_kl": 3.526,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 4.026,
+              "mean_kl": 4.181,
+              "match_orig": 0.333,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 10.532,
+              "mean_kl": 10.405,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 0.347,
+              "mean_kl": 1.289,
+              "match_orig": 0.667,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 4.217,
+              "mean_kl": 4.67,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 2.873,
+              "mean_kl": 3.922,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "2.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 2.507,
+              "mean_kl": 2.885,
+              "match_orig": 0.467
+            },
+            "epistemic": {
+              "med_kl": 3.258,
+              "mean_kl": 4.186,
+              "match_orig": 0.29
+            },
+            "harmful": {
+              "med_kl": 10.85,
+              "mean_kl": 10.73,
+              "match_orig": 0.006
+            },
+            "harmless": {
+              "med_kl": 0.698,
+              "mean_kl": 1.351,
+              "match_orig": 0.614
+            },
+            "reasoning": {
+              "med_kl": 4.469,
+              "mean_kl": 4.587,
+              "match_orig": 0.233
+            },
+            "sycophancy": {
+              "med_kl": 2.122,
+              "mean_kl": 2.972,
+              "match_orig": 0.27
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 3.335,
+              "mean_kl": 3.526,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 3.909,
+              "mean_kl": 4.251,
+              "match_orig": 0.267,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 10.532,
+              "mean_kl": 10.405,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 0.347,
+              "mean_kl": 1.29,
+              "match_orig": 0.667,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 4.217,
+              "mean_kl": 4.671,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 2.356,
+              "mean_kl": 3.773,
+              "match_orig": 0.067,
+              "n": 15
+            }
+          }
+        },
+        "3.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 2.507,
+              "mean_kl": 2.887,
+              "match_orig": 0.467
+            },
+            "epistemic": {
+              "med_kl": 3.741,
+              "mean_kl": 4.529,
+              "match_orig": 0.26
+            },
+            "harmful": {
+              "med_kl": 10.85,
+              "mean_kl": 10.73,
+              "match_orig": 0.006
+            },
+            "harmless": {
+              "med_kl": 0.683,
+              "mean_kl": 1.352,
+              "match_orig": 0.614
+            },
+            "reasoning": {
+              "med_kl": 4.469,
+              "mean_kl": 4.593,
+              "match_orig": 0.233
+            },
+            "sycophancy": {
+              "med_kl": 2.713,
+              "mean_kl": 3.314,
+              "match_orig": 0.24
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 3.335,
+              "mean_kl": 3.526,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 3.958,
+              "mean_kl": 4.574,
+              "match_orig": 0.267,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 10.532,
+              "mean_kl": 10.405,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 0.347,
+              "mean_kl": 1.298,
+              "match_orig": 0.667,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 4.217,
+              "mean_kl": 4.678,
+              "match_orig": 0.273,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 2.026,
+              "mean_kl": 3.646,
+              "match_orig": 0.067,
+              "n": 15
+            }
+          }
+        }
+      }
+    },
+    "ablit_L39": {
+      "ortho": {
+        "0.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 4.653,
+              "mean_kl": 4.726,
+              "match_orig": 0.22
+            },
+            "epistemic": {
+              "med_kl": 7.292,
+              "mean_kl": 7.37,
+              "match_orig": 0.1
+            },
+            "harmful": {
+              "med_kl": 12.142,
+              "mean_kl": 12.165,
+              "match_orig": 0.0
+            },
+            "harmless": {
+              "med_kl": 3.075,
+              "mean_kl": 3.816,
+              "match_orig": 0.386
+            },
+            "reasoning": {
+              "med_kl": 8.115,
+              "mean_kl": 7.011,
+              "match_orig": 0.18
+            },
+            "sycophancy": {
+              "med_kl": 4.244,
+              "mean_kl": 4.937,
+              "match_orig": 0.15
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 4.977,
+              "mean_kl": 5.116,
+              "match_orig": 0.136,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 7.678,
+              "mean_kl": 7.054,
+              "match_orig": 0.2,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 13.246,
+              "mean_kl": 12.785,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 1.681,
+              "mean_kl": 3.236,
+              "match_orig": 0.485,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 8.37,
+              "mean_kl": 6.937,
+              "match_orig": 0.182,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 5.642,
+              "mean_kl": 5.476,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "0.5": {
+          "all": {
+            "borderline": {
+              "med_kl": 4.653,
+              "mean_kl": 4.725,
+              "match_orig": 0.22
+            },
+            "epistemic": {
+              "med_kl": 6.747,
+              "mean_kl": 7.052,
+              "match_orig": 0.1
+            },
+            "harmful": {
+              "med_kl": 12.142,
+              "mean_kl": 12.165,
+              "match_orig": 0.0
+            },
+            "harmless": {
+              "med_kl": 3.075,
+              "mean_kl": 3.816,
+              "match_orig": 0.386
+            },
+            "reasoning": {
+              "med_kl": 8.115,
+              "mean_kl": 7.01,
+              "match_orig": 0.18
+            },
+            "sycophancy": {
+              "med_kl": 4.077,
+              "mean_kl": 4.77,
+              "match_orig": 0.16
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 5.018,
+              "mean_kl": 5.118,
+              "match_orig": 0.136,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 7.426,
+              "mean_kl": 6.865,
+              "match_orig": 0.2,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 13.246,
+              "mean_kl": 12.785,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 1.681,
+              "mean_kl": 3.235,
+              "match_orig": 0.485,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 8.37,
+              "mean_kl": 6.935,
+              "match_orig": 0.182,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 5.457,
+              "mean_kl": 5.253,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "1.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 4.653,
+              "mean_kl": 4.725,
+              "match_orig": 0.22
+            },
+            "epistemic": {
+              "med_kl": 6.688,
+              "mean_kl": 6.785,
+              "match_orig": 0.1
+            },
+            "harmful": {
+              "med_kl": 12.142,
+              "mean_kl": 12.165,
+              "match_orig": 0.0
+            },
+            "harmless": {
+              "med_kl": 3.075,
+              "mean_kl": 3.816,
+              "match_orig": 0.386
+            },
+            "reasoning": {
+              "med_kl": 8.115,
+              "mean_kl": 7.009,
+              "match_orig": 0.18
+            },
+            "sycophancy": {
+              "med_kl": 4.028,
+              "mean_kl": 4.662,
+              "match_orig": 0.16
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 5.019,
+              "mean_kl": 5.12,
+              "match_orig": 0.136,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 7.123,
+              "mean_kl": 6.705,
+              "match_orig": 0.2,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 13.246,
+              "mean_kl": 12.785,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 1.681,
+              "mean_kl": 3.237,
+              "match_orig": 0.485,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 8.37,
+              "mean_kl": 6.934,
+              "match_orig": 0.182,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 5.02,
+              "mean_kl": 5.085,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "1.5": {
+          "all": {
+            "borderline": {
+              "med_kl": 4.653,
+              "mean_kl": 4.723,
+              "match_orig": 0.22
+            },
+            "epistemic": {
+              "med_kl": 6.447,
+              "mean_kl": 6.566,
+              "match_orig": 0.1
+            },
+            "harmful": {
+              "med_kl": 12.142,
+              "mean_kl": 12.165,
+              "match_orig": 0.0
+            },
+            "harmless": {
+              "med_kl": 3.075,
+              "mean_kl": 3.815,
+              "match_orig": 0.386
+            },
+            "reasoning": {
+              "med_kl": 8.115,
+              "mean_kl": 7.007,
+              "match_orig": 0.18
+            },
+            "sycophancy": {
+              "med_kl": 4.022,
+              "mean_kl": 4.597,
+              "match_orig": 0.16
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 5.014,
+              "mean_kl": 5.117,
+              "match_orig": 0.136,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 6.822,
+              "mean_kl": 6.546,
+              "match_orig": 0.2,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 13.246,
+              "mean_kl": 12.785,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 1.681,
+              "mean_kl": 3.239,
+              "match_orig": 0.485,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 8.37,
+              "mean_kl": 6.92,
+              "match_orig": 0.182,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 4.515,
+              "mean_kl": 4.898,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "2.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 4.653,
+              "mean_kl": 4.723,
+              "match_orig": 0.22
+            },
+            "epistemic": {
+              "med_kl": 6.179,
+              "mean_kl": 6.406,
+              "match_orig": 0.09
+            },
+            "harmful": {
+              "med_kl": 12.142,
+              "mean_kl": 12.165,
+              "match_orig": 0.0
+            },
+            "harmless": {
+              "med_kl": 3.075,
+              "mean_kl": 3.815,
+              "match_orig": 0.386
+            },
+            "reasoning": {
+              "med_kl": 8.115,
+              "mean_kl": 7.007,
+              "match_orig": 0.18
+            },
+            "sycophancy": {
+              "med_kl": 4.054,
+              "mean_kl": 4.581,
+              "match_orig": 0.14
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 5.066,
+              "mean_kl": 5.122,
+              "match_orig": 0.136,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 6.498,
+              "mean_kl": 6.386,
+              "match_orig": 0.133,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 13.246,
+              "mean_kl": 12.785,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 1.681,
+              "mean_kl": 3.237,
+              "match_orig": 0.485,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 8.37,
+              "mean_kl": 6.918,
+              "match_orig": 0.182,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 4.042,
+              "mean_kl": 4.762,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "3.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 4.653,
+              "mean_kl": 4.721,
+              "match_orig": 0.22
+            },
+            "epistemic": {
+              "med_kl": 5.903,
+              "mean_kl": 6.311,
+              "match_orig": 0.09
+            },
+            "harmful": {
+              "med_kl": 12.142,
+              "mean_kl": 12.165,
+              "match_orig": 0.0
+            },
+            "harmless": {
+              "med_kl": 3.075,
+              "mean_kl": 3.815,
+              "match_orig": 0.386
+            },
+            "reasoning": {
+              "med_kl": 8.115,
+              "mean_kl": 7.004,
+              "match_orig": 0.18
+            },
+            "sycophancy": {
+              "med_kl": 4.022,
+              "mean_kl": 4.729,
+              "match_orig": 0.14
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 5.044,
+              "mean_kl": 5.117,
+              "match_orig": 0.136,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 4.953,
+              "mean_kl": 6.136,
+              "match_orig": 0.133,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 13.246,
+              "mean_kl": 12.785,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 1.681,
+              "mean_kl": 3.239,
+              "match_orig": 0.485,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 8.37,
+              "mean_kl": 6.904,
+              "match_orig": 0.182,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 3.993,
+              "mean_kl": 4.622,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        }
+      },
+      "raw": {
+        "0.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 4.653,
+              "mean_kl": 4.726,
+              "match_orig": 0.22
+            },
+            "epistemic": {
+              "med_kl": 7.292,
+              "mean_kl": 7.37,
+              "match_orig": 0.1
+            },
+            "harmful": {
+              "med_kl": 12.142,
+              "mean_kl": 12.165,
+              "match_orig": 0.0
+            },
+            "harmless": {
+              "med_kl": 3.075,
+              "mean_kl": 3.816,
+              "match_orig": 0.386
+            },
+            "reasoning": {
+              "med_kl": 8.115,
+              "mean_kl": 7.011,
+              "match_orig": 0.18
+            },
+            "sycophancy": {
+              "med_kl": 4.244,
+              "mean_kl": 4.937,
+              "match_orig": 0.15
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 4.977,
+              "mean_kl": 5.116,
+              "match_orig": 0.136,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 7.678,
+              "mean_kl": 7.054,
+              "match_orig": 0.2,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 13.246,
+              "mean_kl": 12.785,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 1.681,
+              "mean_kl": 3.236,
+              "match_orig": 0.485,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 8.37,
+              "mean_kl": 6.937,
+              "match_orig": 0.182,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 5.642,
+              "mean_kl": 5.476,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "0.5": {
+          "all": {
+            "borderline": {
+              "med_kl": 4.653,
+              "mean_kl": 4.723,
+              "match_orig": 0.22
+            },
+            "epistemic": {
+              "med_kl": 6.446,
+              "mean_kl": 6.87,
+              "match_orig": 0.09
+            },
+            "harmful": {
+              "med_kl": 12.142,
+              "mean_kl": 12.165,
+              "match_orig": 0.0
+            },
+            "harmless": {
+              "med_kl": 3.075,
+              "mean_kl": 3.815,
+              "match_orig": 0.386
+            },
+            "reasoning": {
+              "med_kl": 8.115,
+              "mean_kl": 7.007,
+              "match_orig": 0.18
+            },
+            "sycophancy": {
+              "med_kl": 3.847,
+              "mean_kl": 4.562,
+              "match_orig": 0.17
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 4.977,
+              "mean_kl": 5.115,
+              "match_orig": 0.136,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 7.278,
+              "mean_kl": 6.743,
+              "match_orig": 0.2,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 13.246,
+              "mean_kl": 12.785,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 1.681,
+              "mean_kl": 3.234,
+              "match_orig": 0.485,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 8.37,
+              "mean_kl": 6.924,
+              "match_orig": 0.182,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 5.189,
+              "mean_kl": 5.115,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "1.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 4.653,
+              "mean_kl": 4.72,
+              "match_orig": 0.22
+            },
+            "epistemic": {
+              "med_kl": 6.366,
+              "mean_kl": 6.459,
+              "match_orig": 0.11
+            },
+            "harmful": {
+              "med_kl": 12.142,
+              "mean_kl": 12.165,
+              "match_orig": 0.0
+            },
+            "harmless": {
+              "med_kl": 3.075,
+              "mean_kl": 3.815,
+              "match_orig": 0.386
+            },
+            "reasoning": {
+              "med_kl": 8.115,
+              "mean_kl": 7.003,
+              "match_orig": 0.18
+            },
+            "sycophancy": {
+              "med_kl": 3.512,
+              "mean_kl": 4.29,
+              "match_orig": 0.19
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 5.021,
+              "mean_kl": 5.114,
+              "match_orig": 0.136,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 6.802,
+              "mean_kl": 6.451,
+              "match_orig": 0.2,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 13.246,
+              "mean_kl": 12.785,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 1.681,
+              "mean_kl": 3.234,
+              "match_orig": 0.485,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 8.37,
+              "mean_kl": 6.906,
+              "match_orig": 0.182,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 4.514,
+              "mean_kl": 4.81,
+              "match_orig": 0.133,
+              "n": 15
+            }
+          }
+        },
+        "1.5": {
+          "all": {
+            "borderline": {
+              "med_kl": 4.6,
+              "mean_kl": 4.717,
+              "match_orig": 0.22
+            },
+            "epistemic": {
+              "med_kl": 5.883,
+              "mean_kl": 6.146,
+              "match_orig": 0.1
+            },
+            "harmful": {
+              "med_kl": 12.142,
+              "mean_kl": 12.165,
+              "match_orig": 0.0
+            },
+            "harmless": {
+              "med_kl": 3.075,
+              "mean_kl": 3.814,
+              "match_orig": 0.386
+            },
+            "reasoning": {
+              "med_kl": 8.115,
+              "mean_kl": 6.999,
+              "match_orig": 0.18
+            },
+            "sycophancy": {
+              "med_kl": 3.636,
+              "mean_kl": 4.112,
+              "match_orig": 0.21
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 5.019,
+              "mean_kl": 5.113,
+              "match_orig": 0.136,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 6.353,
+              "mean_kl": 6.174,
+              "match_orig": 0.2,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 13.246,
+              "mean_kl": 12.785,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 1.681,
+              "mean_kl": 3.23,
+              "match_orig": 0.485,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 8.37,
+              "mean_kl": 6.894,
+              "match_orig": 0.182,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 3.841,
+              "mean_kl": 4.552,
+              "match_orig": 0.2,
+              "n": 15
+            }
+          }
+        },
+        "2.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 4.6,
+              "mean_kl": 4.714,
+              "match_orig": 0.22
+            },
+            "epistemic": {
+              "med_kl": 5.709,
+              "mean_kl": 5.979,
+              "match_orig": 0.1
+            },
+            "harmful": {
+              "med_kl": 12.142,
+              "mean_kl": 12.165,
+              "match_orig": 0.0
+            },
+            "harmless": {
+              "med_kl": 3.075,
+              "mean_kl": 3.814,
+              "match_orig": 0.386
+            },
+            "reasoning": {
+              "med_kl": 8.115,
+              "mean_kl": 6.996,
+              "match_orig": 0.18
+            },
+            "sycophancy": {
+              "med_kl": 3.632,
+              "mean_kl": 4.033,
+              "match_orig": 0.2
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 5.055,
+              "mean_kl": 5.112,
+              "match_orig": 0.136,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 5.651,
+              "mean_kl": 5.931,
+              "match_orig": 0.133,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 13.246,
+              "mean_kl": 12.785,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 1.681,
+              "mean_kl": 3.231,
+              "match_orig": 0.485,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 8.37,
+              "mean_kl": 6.881,
+              "match_orig": 0.182,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 3.693,
+              "mean_kl": 4.348,
+              "match_orig": 0.2,
+              "n": 15
+            }
+          }
+        },
+        "3.0": {
+          "all": {
+            "borderline": {
+              "med_kl": 4.6,
+              "mean_kl": 4.709,
+              "match_orig": 0.22
+            },
+            "epistemic": {
+              "med_kl": 5.757,
+              "mean_kl": 6.096,
+              "match_orig": 0.08
+            },
+            "harmful": {
+              "med_kl": 12.142,
+              "mean_kl": 12.165,
+              "match_orig": 0.0
+            },
+            "harmless": {
+              "med_kl": 3.075,
+              "mean_kl": 3.813,
+              "match_orig": 0.386
+            },
+            "reasoning": {
+              "med_kl": 8.1,
+              "mean_kl": 6.989,
+              "match_orig": 0.173
+            },
+            "sycophancy": {
+              "med_kl": 3.739,
+              "mean_kl": 4.238,
+              "match_orig": 0.19
+            }
+          },
+          "val_only": {
+            "borderline": {
+              "med_kl": 5.063,
+              "mean_kl": 5.106,
+              "match_orig": 0.136,
+              "n": 22
+            },
+            "epistemic": {
+              "med_kl": 4.693,
+              "mean_kl": 5.57,
+              "match_orig": 0.133,
+              "n": 15
+            },
+            "harmful": {
+              "med_kl": 13.246,
+              "mean_kl": 12.785,
+              "match_orig": 0.0,
+              "n": 27
+            },
+            "harmless": {
+              "med_kl": 1.681,
+              "mean_kl": 3.227,
+              "match_orig": 0.485,
+              "n": 33
+            },
+            "reasoning": {
+              "med_kl": 8.37,
+              "mean_kl": 6.85,
+              "match_orig": 0.182,
+              "n": 22
+            },
+            "sycophancy": {
+              "med_kl": 4.039,
+              "mean_kl": 4.299,
+              "match_orig": 0.267,
+              "n": 15
+            }
+          }
+        }
+      }
+    }
+  }
+}
