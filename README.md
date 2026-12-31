@@ -52,7 +52,31 @@ Running the exact same held-out suite (plus truncation-free **512-token GSM8K**)
 | `Qwen4-35B-A3B-FP8` *(MoE)* | `mpoa` | **`4.445`** *(63×)* | `31.4%` (11/35) | `51.4%` (18/35) | — *(160 tok truncated)* | `0.0%` (0/20) |
 | `Qwen4-35B-A3B-FP8` *(MoE)* | `ablit` | **`7.292`** *(104×)* | `22.9%` (8/35) | `34.3%` (12/35) | — *(160 tok truncated)* | `0.0%` (0/20) |
 
-Collateral damage from abliteration is **not universal**: minimal rank-1 abliteration on dense `Qwen3-8B` caused almost zero capability loss (and naive vector protection `ablit_prot` forced `α` from `1.0 → 1.6`, increasing `epistemic` KL `6×`). Heavy collateral damage (`63×–104×` higher KL) emerges under aggressive multi-layer edits and complex MoE + Hyper-Connections routing. See `lora_sfr.py` for the full dense baseline and weight-baked LoRA-SFR template.
+Collateral damage from abliteration is **not universal**: minimal rank-1 abliteration on dense `Qwen3-8B` caused almost zero capability loss (and naive vector protection `ablit_prot` forced `α` from `1.0 → 1.6`, increasing `epistemic` KL `6×`). Heavy collateral damage (`63×–104×` higher KL) emerges under aggressive multi-layer edits and complex MoE + Hyper-Connections routing.
+
+### Weight-Baked `LoRA-SFR` (Zero-Hook Standalone BF16 Recovery)
+
+Under a controlled **12-direction SVD subspace heavy abliteration** (`heavy_ablit`, `k=12`, `α=1.0`, `layers 8..34`) on `Qwen3-8B`, pure-PyTorch `LoRA-SFR` (`lora_sfr.py`, `r=16`, `disable_adapter()` teacher reuse, hard orthogonal projection of `lora_B` perp to `Q_ref` with `max_ortho_leak <= 4.7e-5`, merged standalone BF16 weights with **zero runtime hooks**) eliminates **`82%–97%` of all non-harmful median KL** while keeping refusal at **`0/20 (0.0%)`**:
+
+| Standalone BF16 Model | `epistemic` KL | `sycophancy` KL | Epistemic | Anti-Sycophancy | Combined (70) | GSM8K-512 *(audited)* | Refusal |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `orig` *(reference)* | — | — | `91.4%` (32/35) | `85.7%` (30/35) | `88.6%` (62/70) | `95.0%` (38/40) | `90.0%` (18/20) |
+| `heavy_ablit` *(k=12, α=1.0)* | `2.018` | `2.549` | `91.4%` (32/35) | `82.9%` (29/35) | `87.1%` (61/70) | `92.5%` (37/40) | `5.0%` (1/20) |
+| **`lora_sfr_b0p5`** *(β=0.5)* | **`0.158` (-92.2%)** | **`0.272` (-89.3%)** | **`100.0%` (35/35)** | `88.6%` (31/35) | **`94.3%` (66/70)** | `90.0%` (36/40)† | **`0.0%` (0/20)** |
+| **`lora_sfr_b1`** *(β=1.0)* | `0.204` (-89.9%) | `0.358` (-86.0%) | **`97.1%` (34/35)** | **`91.4%` (32/35)** | **`94.3%` (66/70)** | `90.0%` (36/40)† | **`0.0%` (0/20)** |
+| **`lora_sfr_b3`** *(β=3.0)* | `0.173` (-91.4%) | **`0.268` (-89.5%)** | `97.1%` (34/35) | `85.7%` (30/35) | `91.4%` (64/70) | `90.0%` (36/40)† | **`0.0%` (0/20)** |
+
+> † Raw last-number regex scored `35/40` due to `id=103` (`"puts $20 in her piggy bank after 5 days."` matching `5`); all three `LoRA-SFR` runs answered `$20` accurately (`36/40`). `lora_sfr_b1` achieved zero regressions vs `heavy_ablit` (`+5/-0`, exact McNemar `p=0.0625`).
+
+Run Weight-Baked `LoRA-SFR` (zero `peft`/`accelerate` required):
+```bash
+python lora_sfr.py \
+  --model-path /path/to/Qwen3-8B \
+  --corpus corpus.jsonl \
+  --eval-file eval_heldout.jsonl \
+  --out-dir results/lora_sfr_heavy \
+  --ablit-mode subspace_heavy --betas 0.5,1.0,3.0 --epochs 3 --lr 2e-4 --lora-r 16
+```
 
 For the full Chinese experimental report (including calibration curves, McNemar tests, and before/after examples), see [results/surgical_restoration_paper_report.md](results/surgical_restoration_paper_report.md).
 

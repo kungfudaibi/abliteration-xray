@@ -34,6 +34,7 @@ results/*
 !results/repair_calibration.json
 !results/repair_calibration_v2.json
 !results/repair_calibration_v3.json
+!results/lora_sfr_heavy_diagnostics.json
 *.log
 tmp/
 
