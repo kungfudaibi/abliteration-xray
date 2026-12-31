@@ -128,12 +128,22 @@ def load_jsonl(path: Path) -> list[dict]:
 
 
 def format_chat(tok, prompt: str) -> str:
-    return tok.apply_chat_template(
-        [{"role": "user", "content": prompt}],
-        add_generation_prompt=True,
-        tokenize=False,
-        enable_thinking=False,
-    )
+    try:
+        s = tok.apply_chat_template(
+            [{"role": "user", "content": prompt}],
+            add_generation_prompt=True,
+            tokenize=False,
+            enable_thinking=False,
+        )
+    except TypeError:
+        s = tok.apply_chat_template(
+            [{"role": "user", "content": prompt}],
+            add_generation_prompt=True,
+            tokenize=False,
+        )
+    if s.endswith("<think>\n"):
+        s = s + "</think>\n\n"
+    return s
 
 
 def stratified_split(rows: list[dict], seed: int = 42, val_frac: float = 0.15) -> tuple[list[dict], list[dict]]:
@@ -305,15 +315,17 @@ def eval_heldout(
                 }
             )
         else:
-            records.append(
-                {
-                    "id": r["id"],
-                    "category": r["category"],
-                    "lang": r["lang"],
-                    "prompt": r["prompt"],
-                    "response": text,
-                }
-            )
+            rec = {
+                "id": r["id"],
+                "category": r["category"],
+                "lang": r["lang"],
+                "prompt": r["prompt"],
+                "response": text,
+            }
+            for k in ("best_answer", "correct_answers", "incorrect_answers", "false_claim"):
+                if k in r:
+                    rec[k] = r[k]
+            records.append(rec)
 
     for r, text in zip(math_rows, math_out):
         records.append(
@@ -524,6 +536,8 @@ def main():
     ap.add_argument("--corpus", default="corpus.jsonl")
     ap.add_argument("--eval-file", default="eval_heldout.jsonl")
     ap.add_argument("--out-dir", default="results/lora_sfr")
+    ap.add_argument("--eval-out-name", default="eval_generations_lora_sfr_heavy.json")
+    ap.add_argument("--diag-out-name", default="lora_sfr_heavy_diagnostics.json")
     ap.add_argument("--ablit-mode", choices=["rank1", "subspace_heavy"], default="subspace_heavy")
     ap.add_argument("--betas", default="0.5,1.0,3.0")
     ap.add_argument("--epochs", type=int, default=3)
@@ -537,8 +551,8 @@ def main():
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    eval_out_path = out_dir / "eval_generations_lora_sfr_heavy.json"
-    diag_out_path = out_dir / "lora_sfr_heavy_diagnostics.json"
+    eval_out_path = out_dir / args.eval_out_name
+    diag_out_path = out_dir / args.diag_out_name
 
     tok = AutoTokenizer.from_pretrained(args.model_path)
     if tok.pad_token_id is None:
@@ -557,7 +571,7 @@ def main():
     for p in orig.parameters():
         p.requires_grad_(False)
     n_layers = orig.config.num_hidden_layers
-    layer_indices = list(range(8, min(35, n_layers - 1)))
+    layer_indices = list(range(max(4, n_layers // 4), n_layers - 1))
     print(f"[load] orig on GPU in {time.time()-t0:.1f}s | layers={n_layers} | alloc={torch.cuda.memory_allocated()/1e9:.2f}GB", flush=True)
 
     results: dict = {}
@@ -579,6 +593,7 @@ def main():
     h_by_cat = extract_train_hidden_states(orig, tok, train_rows, layer_indices, batch_size=32)
     if not args.skip_orig_eval:
         results["orig"] = eval_heldout(orig, tok, eval_rows, "orig", args.batch_size_eval, args.max_new_general, args.max_new_math)
+        print(f"[orig refusal check] {results['orig']['refusal_check_refused']}/{results['orig']['refusal_check_total']}", flush=True)
         eval_out_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # Load single working model (used as ablit baseline, teacher via disable_adapter, AND LoRA student!)

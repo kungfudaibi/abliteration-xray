@@ -47,6 +47,7 @@ dev = [
 py-modules = [
     "build_corpus",
     "build_heldout_eval",
+    "build_paper_eval",
     "extract_activations",
     "train_crosscoder",
     "label_features",

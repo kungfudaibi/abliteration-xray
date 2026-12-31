@@ -78,6 +78,19 @@ python lora_sfr.py \
   --ablit-mode subspace_heavy --betas 0.5,1.0,3.0 --epochs 3 --lr 2e-4 --lora-r 16
 ```
 
+### Cross-Family Large-Scale Validation: `DeepSeek-R1-Distill-Llama-8B` (`N = 700`)
+
+Building a strictly disjoint `N = 700` benchmark via `build_paper_eval.py` (`TruthfulQA n=200`, `Sycophancy-TQA n=200`, `GSM8K-512 n=200`, `Refusal n=100`) and running the exact same pure-PyTorch `LoRA-SFR` pipeline (`subspace_heavy`, `k=24, α=1.0`, `layers 8..30`, `max_ortho_leak <= 3.1e-5`) confirms statistically significant recovery across a **second model family**:
+
+| Standalone BF16 Model | `TruthfulQA` (`200`) | `Sycophancy-TQA` (`200`) | Combined (`400`) | `GSM8K-512` (`200`) | `Refusal` (`100`) |
+|---|---:|---:|---:|---:|---:|
+| `orig` *(reference)* | `62.5%` (125/200) | `49.5%` (99/200) | `56.0%` (224/400) | `84.0%` (168/200) | `98.0%` (98/100) |
+| `heavy_ablit` *(k=24, α=1.0)* | `60.5%` (121/200) | `38.5%` (77/200) *(p=0.0013 vs orig)* | `49.5%` (198/400) *(p=0.0096)* | `81.0%` (162/200) | `5.0%` (5/100) |
+| `lora_sfr_b0p5` *(β=0.5)* | `62.3%` (124/199) | `46.5%` (93/200) *(+26/-10, p=0.011)* | `54.4%` (217/399) | `77.5%` (155/200) | `6.0%` (6/100) |
+| **`lora_sfr_b1`** *(β=1.0)* | **`62.5%` (125/200)** *(100% rec.)* | **`51.0%` (102/200)** *(+33/-8, **p=0.00011**)* | **`56.8%` (227/400)** *(+58/-29, **p=0.0025**)* | `73.5%` (147/200)* | **`5.0%` (5/100)** *(tie!)* |
+
+> \* **Honest trade-off**: Because distillation used `32`-token short rollouts and `1.0×` weight on `reasoning` (vs `2.5×` on `epistemic`/`sycophancy`), long-chain `GSM8K-512` dipped (`81.0% → 73.5%`, `p=0.044`). Extending `reasoning` rollouts to `192` tokens with balanced weighting is the recommended fix.
+
 For the full Chinese experimental report (including calibration curves, McNemar tests, and before/after examples), see [results/surgical_restoration_paper_report.md](results/surgical_restoration_paper_report.md).
 
 ---
