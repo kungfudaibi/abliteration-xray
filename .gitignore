@@ -36,6 +36,7 @@ results/*
 !results/repair_calibration_v3.json
 !results/lora_sfr_heavy_diagnostics.json
 !results/llama_paper700_diagnostics.json
+!results/llama_paper700_long_diagnostics.json
 *.log
 tmp/
 

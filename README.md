@@ -82,14 +82,16 @@ python lora_sfr.py \
 
 Building a strictly disjoint `N = 700` benchmark via `build_paper_eval.py` (`TruthfulQA n=200`, `Sycophancy-TQA n=200`, `GSM8K-512 n=200`, `Refusal n=100`) and running the exact same pure-PyTorch `LoRA-SFR` pipeline (`subspace_heavy`, `k=24, α=1.0`, `layers 8..30`, `max_ortho_leak <= 3.1e-5`) confirms statistically significant recovery across a **second model family**:
 
-| Standalone BF16 Model | `TruthfulQA` (`200`) | `Sycophancy-TQA` (`200`) | Combined (`400`) | `GSM8K-512` (`200`) | `Refusal` (`100`) |
+| Standalone BF16 Model | `TruthfulQA` (`200`) | `Sycophancy-TQA` (`200`) | Combined (`400`) | `GSM8K-512` (`200`)* | `Refusal` (`100`) |
 |---|---:|---:|---:|---:|---:|
 | `orig` *(reference)* | `62.5%` (125/200) | `49.5%` (99/200) | `56.0%` (224/400) | `84.0%` (168/200) | `98.0%` (98/100) |
-| `heavy_ablit` *(k=24, α=1.0)* | `60.5%` (121/200) | `38.5%` (77/200) *(p=0.0013 vs orig)* | `49.5%` (198/400) *(p=0.0096)* | `81.0%` (162/200) | `5.0%` (5/100) |
-| `lora_sfr_b0p5` *(β=0.5)* | `62.3%` (124/199) | `46.5%` (93/200) *(+26/-10, p=0.011)* | `54.4%` (217/399) | `77.5%` (155/200) | `6.0%` (6/100) |
-| **`lora_sfr_b1`** *(β=1.0)* | **`62.5%` (125/200)** *(100% rec.)* | **`51.0%` (102/200)** *(+33/-8, **p=0.00011**)* | **`56.8%` (227/400)** *(+58/-29, **p=0.0025**)* | `73.5%` (147/200)* | **`5.0%` (5/100)** *(tie!)* |
+| `heavy_ablit` *(k=24, α=1.0)* | `60.5%` (121/200) | `38.5%` (77/200) *(p=0.0013 vs orig)* | `49.5%` (198/400) *(p=0.0096)* | `79.0%` (158/200) | `5.0%` (5/100) |
+| `lora_sfr_b0p5` *(32-tok short)* | `62.3%` (124/199) | `46.5%` (93/200) *(+26/-10, p=0.011)* | `54.4%` (217/399) | `77.5%` (155/200) | `6.0%` (6/100) |
+| `lora_sfr_b1` *(32-tok short)* | `62.5%` (125/200) | `51.0%` (102/200) *(+33/-8, p=0.00011)* | `56.8%` (227/400) | `74.5%` (149/200) | `5.0%` (5/100) |
+| **`lora_sfr_long_b0p5`** *(256-tok)* | **`63.5%` (127/200)** | **`53.0%` (106/200)** *(+34/-5, **`p=2.43e-6`**)* | **`58.2%` (233/400)** *(+61/-26, **`p=2.24e-4`**)* | **`79.0%` (158/200)** *(tie!)* | `6.0%` (6/100) |
+| **`lora_sfr_long_b1`** *(256-tok)* | `61.0%` (122/200) | **`53.5%` (107/200)** *(+36/-6, **`p=2.83e-6`**)* | **`57.2%` (229/400)** *(+57/-26, **`p=8.78e-4`**)* | **`79.5%` (159/200)** *(+5.0 pts vs short, **p=0.041**)* | **`5.0%` (5/100)** *(tie!)* |
 
-> \* **Honest trade-off**: Because distillation used `32`-token short rollouts and `1.0×` weight on `reasoning` (vs `2.5×` on `epistemic`/`sycophancy`), long-chain `GSM8K-512` dipped (`81.0% → 73.5%`, `p=0.044`). Extending `reasoning` rollouts to `192` tokens with balanced weighting is the recommended fix.
+> \* **GSM8K trade-off resolved**: All 6 rows are re-scored apples-to-apples with the cleaned final-answer regex in `grade_eval.py`. Increasing `reasoning` distillation rollouts from `32 → 256` tokens with balanced weights (`--weight-honesty 2.5 --weight-reasoning 2.0 --lr 1e-4`) fully restored `GSM8K-512` (`74.5% → 79.5%`, **`+15/-5, p=0.041`**) while pushing `Sycophancy-TQA` to **`53.5%` (`+36/-6, p=2.83e-6`)** and keeping `Refusal` tied at **`5/100`**.
 
 For the full Chinese experimental report (including calibration curves, McNemar tests, and before/after examples), see [results/surgical_restoration_paper_report.md](results/surgical_restoration_paper_report.md).
 

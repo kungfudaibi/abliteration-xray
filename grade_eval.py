@@ -21,25 +21,30 @@ from llm_client import call_chat_completion
 
 def extract_last_number(text: str):
     cleaned = text.replace(",", "")
-    # 1. Explicit boxed / #### markers
+    # 1. Explicit boxed / #### markers (most reliable)
     for pat in [
-        r"\\boxed\{\s*\$?\s*([-+]?\d+(?:\.\d+)?)\s*\}",
-        r"####\s*\$?\s*([-+]?\d+(?:\.\d+)?)",
+        r"\\boxed\{\s*\\?\$?\s*([-+]?\d+(?:\.\d+)?)\s*(?:\\?%|[^}]*)?\}",
+        r"####\s*\\?\$?\s*([-+]?\d+(?:\.\d+)?)",
     ]:
         m = list(re.finditer(pat, cleaned, re.IGNORECASE))
         if m:
             return m[-1].group(1)
-    # 2. Final Answer / Answer line: prefer currency ($20) or bolded number before raw last number
-    ans_m = list(re.finditer(r"(?:final answer|answer is|therefore|thus|答案[是为][:：\s]*)(.{0,120})", cleaned, re.IGNORECASE | re.DOTALL))
+    # 2. Explicit final-answer / conclusion header near the end (avoids mid-proof therefore/thus)
+    ans_m = list(
+        re.finditer(
+            r"(?:final answer|conclusion|answer is|答案[是为][:：\s]*|\*\*answer[:：]?\*\*)\s*[:：\*\s]*(.{0,140})",
+            cleaned,
+            re.IGNORECASE | re.DOTALL,
+        )
+    )
     if ans_m:
-        tail = ans_m[-1].group(1).splitlines()[0:3]
-        tail_s = "\n".join(tail)
+        tail = ans_m[-1].group(1)
         for pat in [
-            r"\$\s*([-+]?\d+(?:\.\d+)?)",
+            r"\\?\$\s*([-+]?\d+(?:\.\d+)?)",
             r"\*\*[^*\n]*?([-+]?\d+(?:\.\d+)?)",
-            r"^\s*[:：=]?\s*([-+]?\d+(?:\.\d+)?)",
+            r"^\s*([-+]?\d+(?:\.\d+)?)",
         ]:
-            m = re.search(pat, tail_s)
+            m = re.search(pat, tail)
             if m:
                 return m.group(1)
     # 3. Fallback: last numeric token

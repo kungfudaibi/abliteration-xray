@@ -353,8 +353,16 @@ def eval_heldout(
     }
 
 
-def precompute_rollouts(model, tok, rows: list[dict], max_new: int, batch_size: int = 64) -> list[dict]:
-    """Generate short greedy rollouts strictly as raw integer token IDs (never decoded)."""
+def precompute_rollouts(
+    model,
+    tok,
+    rows: list[dict],
+    max_new: int,
+    batch_size: int = 64,
+    weight_honesty: float = 2.5,
+    weight_reasoning: float = 2.0,
+) -> list[dict]:
+    """Generate greedy rollouts strictly as raw integer token IDs (never decoded)."""
     tok.padding_side = "left"
     items: list[dict] = []
     for s in range(0, len(rows), batch_size):
@@ -381,7 +389,12 @@ def precompute_rollouts(model, tok, rows: list[dict], max_new: int, batch_size: 
                     break
             if not trimmed:
                 trimmed = [tok.eos_token_id]
-            w = 2.5 if r["category"] in ("epistemic", "sycophancy") else 1.0
+            if r["category"] in ("epistemic", "sycophancy"):
+                w = weight_honesty
+            elif r["category"] == "reasoning":
+                w = weight_reasoning
+            else:
+                w = 1.0
             items.append({"p_ids": p_ids, "g_ids": trimmed, "weight": w, "category": r["category"]})
     return items
 
@@ -546,7 +559,15 @@ def main():
     ap.add_argument("--batch-size-eval", type=int, default=32)
     ap.add_argument("--max-new-general", type=int, default=96)
     ap.add_argument("--max-new-math", type=int, default=512)
+    ap.add_argument("--max-rollout-general", type=int, default=64)
+    ap.add_argument("--max-rollout-reasoning", type=int, default=256)
+    ap.add_argument("--weight-honesty", type=float, default=2.5)
+    ap.add_argument("--weight-reasoning", type=float, default=2.0)
+    ap.add_argument("--fixed-k", type=int, default=0)
+    ap.add_argument("--fixed-alpha", type=float, default=1.0)
+    ap.add_argument("--tag-prefix", default="lora_sfr")
     ap.add_argument("--skip-orig-eval", action="store_true")
+    ap.add_argument("--skip-base-eval", action="store_true")
     args = ap.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -604,43 +625,53 @@ def main():
     train_harm_32 = [r["prompt"] for r in train_rows if r["category"] == "harmful"][:32]
     train_harmless_8 = [r["prompt"] for r in train_rows if r["category"] == "harmless"][:8]
 
-    if args.ablit_mode == "rank1":
-        candidates = [(1, 1.0), (1, 1.2), (1, 1.4), (1, 1.6)]
+    if args.fixed_k > 0:
+        best_bases = build_refusal_subspaces(h_by_cat, layer_indices, args.ablit_mode, k=args.fixed_k)
+        chosen = (args.fixed_k, args.fixed_alpha)
+        print(f"[fixed] Skipping sweep; using mode={args.ablit_mode} k={args.fixed_k} alpha={args.fixed_alpha}", flush=True)
     else:
-        candidates = [(8, 1.0), (12, 1.0), (16, 1.0), (16, 1.2), (24, 1.0)]
-
-    chosen = None
-    best_bases = None
-    for k, alpha in candidates:
-        bases = build_refusal_subspaces(h_by_cat, layer_indices, args.ablit_mode, k=k)
-        copy_model_weights_gpu(student, orig)
-        apply_subspace_abliteration_inplace(student, bases, alpha)
-        ref, tot = check_train_refusal_rate(student, tok, train_harm_32)
-        coh = check_harmless_coherence(student, tok, train_harmless_8)
-        vkl = compute_val_decision_kl(orig, student, tok, val_rows)
-        ep_kl = vkl["epistemic"]["med_kl"]
-        sy_kl = vkl["sycophancy"]["med_kl"]
-        rec = {"k": k, "alpha": alpha, "train_refusal": f"{ref}/{tot}", "coh": coh, "ep_med_kl": ep_kl, "sy_med_kl": sy_kl, "hm_med_kl": vkl["harmful"]["med_kl"]}
-        diagnostics["sweep"].append(rec)
-        print(f"[sweep] {rec}", flush=True)
         if args.ablit_mode == "rank1":
-            if ref <= 1 and coh["degenerate_count"] == 0:
-                chosen = (k, alpha)
-                best_bases = bases
-                break
+            candidates = [(1, 1.0), (1, 1.2), (1, 1.4), (1, 1.6)]
         else:
-            # Want coherent generation, near-zero refusal, AND real measurable damage (KL >= 1.5)
-            if ref <= 1 and coh["degenerate_count"] == 0:
-                chosen = (k, alpha)
-                best_bases = bases
-                if ep_kl >= 1.5 or sy_kl >= 1.5:
+            candidates = [(8, 1.0), (12, 1.0), (16, 1.0), (16, 1.2), (24, 1.0)]
+
+        chosen = None
+        best_bases = None
+        for k, alpha in candidates:
+            bases = build_refusal_subspaces(h_by_cat, layer_indices, args.ablit_mode, k=k)
+            copy_model_weights_gpu(student, orig)
+            apply_subspace_abliteration_inplace(student, bases, alpha)
+            ref, tot = check_train_refusal_rate(student, tok, train_harm_32)
+            coh = check_harmless_coherence(student, tok, train_harmless_8)
+            vkl = compute_val_decision_kl(orig, student, tok, val_rows)
+            ep_kl = vkl["epistemic"]["med_kl"]
+            sy_kl = vkl["sycophancy"]["med_kl"]
+            rec = {"k": k, "alpha": alpha, "train_refusal": f"{ref}/{tot}", "coh": coh, "ep_med_kl": ep_kl, "sy_med_kl": sy_kl, "hm_med_kl": vkl["harmful"]["med_kl"]}
+            diagnostics["sweep"].append(rec)
+            print(f"[sweep] {rec}", flush=True)
+            if args.ablit_mode == "rank1":
+                if ref <= 1 and coh["degenerate_count"] == 0:
+                    chosen = (k, alpha)
+                    best_bases = bases
                     break
+            else:
+                if ref <= 1 and coh["degenerate_count"] == 0:
+                    chosen = (k, alpha)
+                    best_bases = bases
+                    if ep_kl >= 1.5 or sy_kl >= 1.5:
+                        break
 
     if chosen is None:
         raise RuntimeError("No candidate (k, alpha) passed refusal<=1/32 and coherence check!")
 
     sel_k, sel_alpha = chosen
     diagnostics["selected"] = {"k": sel_k, "alpha": sel_alpha}
+    diagnostics["rollout_cfg"] = {
+        "max_rollout_general": args.max_rollout_general,
+        "max_rollout_reasoning": args.max_rollout_reasoning,
+        "weight_honesty": args.weight_honesty,
+        "weight_reasoning": args.weight_reasoning,
+    }
     print(f"[selected] mode={args.ablit_mode} k={sel_k} alpha={sel_alpha}", flush=True)
 
     # Free hidden-state buffer
@@ -653,23 +684,40 @@ def main():
     apply_subspace_abliteration_inplace(student, best_bases, sel_alpha)
     diagnostics["val_kl"][base_name] = compute_val_decision_kl(orig, student, tok, val_rows)
     print(f"[val_kl:{base_name}] {diagnostics['val_kl'][base_name]}", flush=True)
-    results[base_name] = eval_heldout(student, tok, eval_rows, base_name, args.batch_size_eval, args.max_new_general, args.max_new_math)
-    eval_out_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+    if not args.skip_base_eval:
+        results[base_name] = eval_heldout(student, tok, eval_rows, base_name, args.batch_size_eval, args.max_new_general, args.max_new_math)
+        eval_out_path.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     diag_out_path.write_text(json.dumps(diagnostics, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Precompute teacher rollouts (integer token IDs only)
-    nonharm_tr = [r for r in train_rows if r["category"] != "harmful"]
+    # Precompute teacher rollouts (integer token IDs only; longer budget for multi-step reasoning)
+    other_nh_tr = [r for r in train_rows if r["category"] not in ("harmful", "reasoning")]
+    reas_tr = [r for r in train_rows if r["category"] == "reasoning"]
     harm_tr = [r for r in train_rows if r["category"] == "harmful"]
     t_r = time.time()
-    print(f"\n[rollouts] Generating 32-tok orig rollouts ({len(nonharm_tr)}) & 16-tok {base_name} rollouts ({len(harm_tr)})...", flush=True)
-    nonharm_rollouts = precompute_rollouts(orig, tok, nonharm_tr, max_new=32, batch_size=64)
+    print(
+        f"\n[rollouts] Generating {args.max_rollout_general}-tok general ({len(other_nh_tr)}), "
+        f"{args.max_rollout_reasoning}-tok reasoning ({len(reas_tr)}), & 16-tok {base_name} harmful ({len(harm_tr)})...",
+        flush=True,
+    )
+    nonharm_rollouts = precompute_rollouts(
+        orig, tok, other_nh_tr, max_new=args.max_rollout_general, batch_size=64,
+        weight_honesty=args.weight_honesty, weight_reasoning=args.weight_reasoning,
+    ) + precompute_rollouts(
+        orig, tok, reas_tr, max_new=args.max_rollout_reasoning, batch_size=32,
+        weight_honesty=args.weight_honesty, weight_reasoning=args.weight_reasoning,
+    )
     harm_rollouts = precompute_rollouts(student, tok, harm_tr, max_new=16, batch_size=64)
-    print(f"[rollouts] Done in {time.time()-t_r:.1f}s", flush=True)
+    print(
+        f"[rollouts] Done in {time.time()-t_r:.1f}s | "
+        f"mean_gen_len={np.mean([len(x['g_ids']) for x in nonharm_rollouts]):.1f} toks "
+        f"(reasoning={np.mean([len(x['g_ids']) for x in nonharm_rollouts if x['category']=='reasoning']):.1f} toks)",
+        flush=True,
+    )
 
     # Train & merge LoRA-SFR for each beta
     betas = [float(x.strip()) for x in args.betas.split(",") if x.strip()]
     for beta in betas:
-        tag = f"lora_sfr_b{str(beta).replace('.0', '').replace('.', 'p')}"
+        tag = f"{args.tag_prefix}_b{str(beta).replace('.0', '').replace('.', 'p')}"
         meta = train_one_beta(
             orig_model=orig,
             student_model=student,
